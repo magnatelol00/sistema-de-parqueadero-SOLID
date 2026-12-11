@@ -2,21 +2,10 @@ package parqueadero.modelo;
 
 public class Bicicleta extends Vehiculo {
 
-    private String codigoFicha;
-
     public Bicicleta(String codigoFicha) {
-        super(null, "BICICLETA");
-        this.codigoFicha = codigoFicha;
+        super(codigoFicha, "BICICLETA");
     }
 
-    @Override
-    public String getPlaca() {
-        throw new UnsupportedOperationException("Las bicicletas no tienen placa");
-    }
-
-    public String getCodigoFicha() {
-        return codigoFicha;
-    }
     @Override
     public int getCupos() {
         return 5;
@@ -27,4 +16,3 @@ public class Bicicleta extends Vehiculo {
         return 500;
     }
 }
-

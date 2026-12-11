@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import parqueadero.caja.Caja;
 import parqueadero.impresion.ImpresoraTiquetes;
-import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
@@ -33,12 +32,9 @@ public class ParqueaderoService {
         caja = new Caja(mediosPago);
     }
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
-        String identificador;
-        if (vehiculo instanceof Bicicleta) {
-            identificador = ((Bicicleta) vehiculo).getCodigoFicha();
-        } else {
-            identificador = vehiculo.getPlaca();
-        }
+
+        String identificador = vehiculo.getIdentificador();
+
         if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= vehiculo.getCupos()) {
         System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
         System.out.println();
