@@ -4,7 +4,7 @@
 |-|-|-|-|
 |S|ParqueaderoService|La clase hace muchas cosas a la vez: calcula tarifas, cobra, imprime los tiquetes, lleva la caja y arma los reportes.|Cambiar el formato del tiquete obliga a tocar la misma clase que calcula el valor y maneja la caja.|
 |O|ParqueaderoService.registrarSalida|La tarifa por tipo de vehículo y los medios de pago están en cadenas de if y switch.|Para aceptar camionetas o pagos con Daviplata hay que modificar un método que ya funcionaba.|
-|L|Bicicleta.getPlaca|La tarifa por tipo de vehículo y los medios de pago están en cadenas de if y switch.|Cualquier código que reciba un Vehiculo puede fallar al ejecutarse.|
+|L|Bicicleta.getPlaca|Vehiculo promete una placa, pero Bicicleta lanza UnsupportedOperationException.|Cualquier código que reciba un Vehiculo puede fallar al ejecutarse.|
 |I|OperacionesParqueadero (Taquillero y Administrador)|La interfaz tiene cinco métodos y cada rol deja vacíos o lanza excepción en los que no le corresponden.|Agregar una operación nueva obliga a modificar todos los roles, aunque no la usen.|
 |D|ParqueaderoService (atributos repositorio y notificador)|La clase crea con new un RepositorioMemoria y un NotificadorCorreo concretos.|Cambiar a una base de datos o notificar por SMS obliga a modificar la lógica de negocio.|
 
