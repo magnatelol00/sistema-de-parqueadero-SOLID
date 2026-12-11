@@ -10,36 +10,42 @@ import parqueadero.impresion.ImpresoraTiquetes;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
-import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.notificacion.Notificador;
 import parqueadero.pago.MedioPago;
 import parqueadero.reporte.ReporteMensual;
-import parqueadero.repositorio.RepositorioMemoria;
+import parqueadero.repositorio.Repositorio;
+
 public class ParqueaderoService {
 
-    private RepositorioMemoria repositorio = new RepositorioMemoria();
-    private NotificadorCorreo notificador = new NotificadorCorreo();
-    private ImpresoraTiquetes impresora = new ImpresoraTiquetes();
-    private Caja caja;
-    private Map<String, MedioPago> medios = new LinkedHashMap<>();
-    private ReporteMensual reporte;
+    private final Repositorio repositorio;
+    private final Notificador notificador;
+    private final ImpresoraTiquetes impresora;
+    private final Caja caja;
+    private final ReporteMensual reporte;
+    private final Map<String, MedioPago> medios = new LinkedHashMap<>();
 
-    public ParqueaderoService(List<MedioPago> mediosPago, ReporteMensual reporte) {
+    public ParqueaderoService(List<MedioPago> mediosPago, Repositorio repositorio,
+            Notificador notificador, ImpresoraTiquetes impresora, Caja caja,
+            ReporteMensual reporte) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+        this.impresora = impresora;
+        this.caja = caja;
         this.reporte = reporte;
         for (MedioPago medio : mediosPago) {
             medios.put(medio.getNombre(), medio);
         }
-        caja = new Caja(mediosPago);
     }
+
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
 
         String identificador = vehiculo.getIdentificador();
 
         if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= vehiculo.getCupos()) {
-        System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
-        System.out.println();
-        return;
+            System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
+            System.out.println();
+            return;
         }
-
 
         Registro registro = new Registro();
         registro.identificador = identificador;
@@ -49,7 +55,6 @@ public class ParqueaderoService {
         registro.horaEntrada = hora;
         registro.activo = true;
         repositorio.guardar(registro);
-
 
         impresora.imprimirEntrada(vehiculo.getTipo(), identificador, cliente, hora);
         System.out.println();
@@ -69,7 +74,7 @@ public class ParqueaderoService {
             horas = horas + 1;
         }
 
-            double valor = registro.vehiculo.calcularValor(horas);
+        double valor = registro.vehiculo.calcularValor(horas);
 
         valor = registro.cliente.aplicarDescuento(valor);
 
