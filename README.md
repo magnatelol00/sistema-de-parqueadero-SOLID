@@ -11,25 +11,25 @@
 ## Parte 2. Cambios realizados
 
 ### S, Responsabilidad única
-- **Tiquetes y formato de moneda**: ...
-- **Caja y reporte mensual**: ...
+- **Tiquetes y formato de moneda**: 
+- **Caja y reporte mensual**: 
 
 ### O, Abierto/cerrado
-- **Vehículos con su tarifa y su cupo**: ...
-- **Medios de pago como clases**: ...
-- **Reporte con líneas configurables**: ...
+- **Vehículos con su tarifa y su cupo**: 
+- **Medios de pago como clases**: 
+- **Reporte con líneas configurables**: 
 
 ### L, Sustitución de Liskov
-- **Identificador del vehículo**: ...
-- **Cliente con mensualidad**: ...
+- **Identificador del vehículo**: 
+- **Cliente con mensualidad**: 
 
 ### I, Segregación de interfaces
-- **Taquilla y administración separadas**: ...
+- **Taquilla y administración separadas**: 
 
 ### D, Inversión de dependencias
-- **Dependencias desde Main**: ...
+- **Dependencias desde Main**: 
 
 ## Parte 3. Extensión
-- **Camioneta y Daviplata**: ...
+- **Camioneta y Daviplata**: 
 
 
