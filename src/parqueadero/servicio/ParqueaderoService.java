@@ -29,32 +29,18 @@ public class ParqueaderoService {
         } else {
             identificador = vehiculo.getPlaca();
         }
+        if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= vehiculo.getCupos()) {
+        System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
+        System.out.println();
+        return;
 
-        int cupos;
-        switch (vehiculo.getTipo()) {
-            case "CARRO":
-                cupos = 2;
-                break;
-            case "MOTO":
-                cupos = 3;
-                break;
-            case "BICICLETA":
-                cupos = 5;
-                break;
-            default:
-                System.out.println("Tipo de vehiculo no soportado: " + vehiculo.getTipo());
-                return;
         }
 
-        if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= cupos) {
-            System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
-            System.out.println();
-            return;
-        }
 
         Registro registro = new Registro();
         registro.identificador = identificador;
         registro.tipo = vehiculo.getTipo();
+        registro.vehiculo = vehiculo;
         registro.cliente = cliente;
         registro.horaEntrada = hora;
         registro.activo = true;
@@ -64,7 +50,6 @@ public class ParqueaderoService {
         impresora.imprimirEntrada(vehiculo.getTipo(), identificador, cliente, hora);
         System.out.println();
     }
-    
 
     public void registrarSalida(String identificador, LocalDateTime hora, String medioPago) {
         Registro registro = repositorio.buscarActivo(identificador);
@@ -80,16 +65,7 @@ public class ParqueaderoService {
             horas = horas + 1;
         }
 
-        double valor;
-        if (registro.tipo.equals("CARRO")) {
-            valor = horas * 4000;
-        } else if (registro.tipo.equals("MOTO")) {
-            valor = horas * 2000;
-        } else if (registro.tipo.equals("BICICLETA")) {
-            valor = horas * 500;
-        } else {
-            valor = 0;
-        }
+        double valor = registro.vehiculo.calcularValor(horas);
 
         if (registro.cliente.isEstudiante()) {
             valor = valor - (valor * 0.10);
@@ -111,7 +87,8 @@ public class ParqueaderoService {
             case "NEQUI":
                 consecutivoNequi++;
                 referencia = "NEQUI-" + consecutivoNequi;
-                caja.registrarNequi(valor);                break;
+                caja.registrarNequi(valor);
+                break;
             default:
                 System.out.println("Medio de pago no valido: " + medioPago);
                 System.out.println();
@@ -136,11 +113,11 @@ public class ParqueaderoService {
         System.out.println();
     }
 
-   public void cerrarCaja() {
+    public void cerrarCaja() {
         caja.cerrar();
     }
 
-      public void generarReporteMensual() {
+    public void generarReporteMensual() {
         reporte.generar(repositorio.listar());
     }
 

@@ -1,6 +1,6 @@
 package parqueadero.modelo;
 
-public class Vehiculo {
+public abstract class Vehiculo {
 
     protected String placa;
     protected String tipo;
@@ -16,5 +16,13 @@ public class Vehiculo {
 
     public String getTipo() {
         return tipo;
+    }
+
+    public abstract int getCupos();
+
+    public abstract double getTarifaPorHora();
+
+    public double calcularValor(long horas) {
+        return horas * getTarifaPorHora();
     }
 }
