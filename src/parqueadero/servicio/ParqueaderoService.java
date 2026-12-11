@@ -2,8 +2,7 @@ package parqueadero.servicio;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Locale;
-
+import parqueadero.impresion.ImpresoraTiquetes;
 import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
@@ -11,11 +10,13 @@ import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.NotificadorCorreo;
 import parqueadero.repositorio.RepositorioMemoria;
+import parqueadero.util.FormatoMoneda;
 
 public class ParqueaderoService {
 
     private RepositorioMemoria repositorio = new RepositorioMemoria();
     private NotificadorCorreo notificador = new NotificadorCorreo();
+    private ImpresoraTiquetes impresora = new ImpresoraTiquetes();
 
     private double totalEfectivo = 0;
     private double totalTarjeta = 0;
@@ -60,16 +61,11 @@ public class ParqueaderoService {
         registro.activo = true;
         repositorio.guardar(registro);
 
-        System.out.println("==============================");
-        System.out.println("     PARQUEADERO EL PARQUE");
-        System.out.println("      TIQUETE DE ENTRADA");
-        System.out.println("==============================");
-        System.out.println("Vehiculo: " + vehiculo.getTipo() + " " + identificador);
-        System.out.println("Cliente:  " + cliente.getNombre());
-        System.out.println("Entrada:  " + hora.toLocalTime());
-        System.out.println("==============================");
+
+        impresora.imprimirEntrada(vehiculo.getTipo(), identificador, cliente, hora);
         System.out.println();
     }
+    
 
     public void registrarSalida(String identificador, LocalDateTime hora, String medioPago) {
         Registro registro = repositorio.buscarActivo(identificador);
@@ -133,25 +129,7 @@ public class ParqueaderoService {
         registro.medioPago = medioPago;
         registro.activo = false;
 
-        System.out.println("==============================");
-        System.out.println("     PARQUEADERO EL PARQUE");
-        System.out.println("      TIQUETE DE SALIDA");
-        System.out.println("==============================");
-        System.out.println("Vehiculo: " + registro.tipo + " " + registro.identificador);
-        System.out.println("Cliente:  " + registro.cliente.getNombre());
-        System.out.println("Entrada:  " + registro.horaEntrada.toLocalTime());
-        System.out.println("Salida:   " + hora.toLocalTime());
-        System.out.println("Tiempo:   " + horas + " h");
-        if (registro.cliente instanceof ClienteMensualidad) {
-            System.out.println("Valor:    Mensualidad");
-        } else {
-            System.out.println("Valor:    " + String.format(Locale.ROOT, "$%,.0f", valor).replace(',', '.'));
-        }
-        System.out.println("Pago:     " + medioPago);
-        if (!referencia.equals("")) {
-            System.out.println("Ref.:     " + referencia);
-        }
-        System.out.println("==============================");
+        impresora.imprimirSalida(registro, horas, referencia);
 
         if (registro.cliente.getCorreo() != null) {
             notificador.enviar(registro.cliente.getCorreo(), "Salida registrada",
@@ -163,10 +141,10 @@ public class ParqueaderoService {
     public void cerrarCaja() {
         double total = totalEfectivo + totalTarjeta + totalNequi;
         System.out.println("======= CIERRE DE CAJA =======");
-        System.out.println("Efectivo: " + String.format(Locale.ROOT, "$%,.0f", totalEfectivo).replace(',', '.'));
-        System.out.println("Tarjeta:  " + String.format(Locale.ROOT, "$%,.0f", totalTarjeta).replace(',', '.'));
-        System.out.println("Nequi:    " + String.format(Locale.ROOT, "$%,.0f", totalNequi).replace(',', '.'));
-        System.out.println("Total:    " + String.format(Locale.ROOT, "$%,.0f", total).replace(',', '.'));
+        System.out.println("Efectivo: " + FormatoMoneda.pesos(totalEfectivo));
+        System.out.println("Tarjeta:  " + FormatoMoneda.pesos(totalTarjeta));
+        System.out.println("Nequi:    " + FormatoMoneda.pesos(totalNequi));
+        System.out.println("Total:    " + FormatoMoneda.pesos(total));
         System.out.println("==============================");
         System.out.println();
         totalEfectivo = 0;
@@ -195,7 +173,7 @@ public class ParqueaderoService {
         System.out.println("Carros:     " + carros);
         System.out.println("Motos:      " + motos);
         System.out.println("Bicicletas: " + bicicletas);
-        System.out.println("Ingresos:   " + String.format(Locale.ROOT, "$%,.0f", ingresos).replace(',', '.'));
+        System.out.println("Ingresos:   " + FormatoMoneda.pesos(ingresos));
         System.out.println("==============================");
         System.out.println();
     }
