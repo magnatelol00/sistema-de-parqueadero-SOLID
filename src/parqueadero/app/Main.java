@@ -10,6 +10,8 @@ import parqueadero.modelo.Moto;
 import parqueadero.pago.PagoEfectivo;
 import parqueadero.pago.PagoNequi;
 import parqueadero.pago.PagoTarjeta;
+import parqueadero.reporte.LineaReporte;
+import parqueadero.reporte.ReporteMensual;
 import parqueadero.roles.Administrador;
 import parqueadero.roles.Taquillero;
 import parqueadero.servicio.ParqueaderoService;
@@ -17,8 +19,13 @@ import parqueadero.servicio.ParqueaderoService;
 public class Main {
 
     public static void main(String[] args) {
-        ParqueaderoService servicio = new ParqueaderoService(
-        List.of(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi()));
+     ParqueaderoService servicio = new ParqueaderoService(
+        List.of(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi()),
+            new ReporteMensual(List.of(
+                new LineaReporte("CARRO", "Carros:     "),
+                new LineaReporte("MOTO", "Motos:      "),
+                new LineaReporte("BICICLETA", "Bicicletas: "))));
+
         Taquillero taquillero = new Taquillero("Pedro", servicio);
         Administrador administrador = new Administrador("Laura", servicio);
 

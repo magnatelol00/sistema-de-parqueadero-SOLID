@@ -23,15 +23,15 @@ public class ParqueaderoService {
     private ImpresoraTiquetes impresora = new ImpresoraTiquetes();
     private Caja caja;
     private Map<String, MedioPago> medios = new LinkedHashMap<>();
-    private ReporteMensual reporte = new ReporteMensual();
+    private ReporteMensual reporte;
 
-        public ParqueaderoService(List<MedioPago> mediosPago) {
+    public ParqueaderoService(List<MedioPago> mediosPago, ReporteMensual reporte) {
+        this.reporte = reporte;
         for (MedioPago medio : mediosPago) {
             medios.put(medio.getNombre(), medio);
         }
         caja = new Caja(mediosPago);
     }
-
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
         String identificador;
         if (vehiculo instanceof Bicicleta) {

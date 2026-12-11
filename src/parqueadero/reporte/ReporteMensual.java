@@ -1,32 +1,35 @@
 package parqueadero.reporte;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import parqueadero.modelo.Registro;
 import parqueadero.util.FormatoMoneda;
 
 public class ReporteMensual {
 
+    private final List<LineaReporte> lineas;
+
+    public ReporteMensual(List<LineaReporte> lineas) {
+        this.lineas = lineas;
+    }
+
     public void generar(List<Registro> registros) {
-        int carros = 0;
-        int motos = 0;
-        int bicicletas = 0;
+        Map<String, Integer> conteo = new LinkedHashMap<>();
+        for (LineaReporte linea : lineas) {
+            conteo.put(linea.tipo(), 0);
+        }
         double ingresos = 0;
         for (Registro r : registros) {
-            if (r.tipo.equals("CARRO")) {
-                carros++;
-            } else if (r.tipo.equals("MOTO")) {
-                motos++;
-            } else if (r.tipo.equals("BICICLETA")) {
-                bicicletas++;
-            }
+            conteo.computeIfPresent(r.tipo, (tipo, cantidad) -> cantidad + 1);
             if (!r.activo) {
                 ingresos = ingresos + r.valor;
             }
         }
         System.out.println("====== REPORTE MENSUAL =======");
-        System.out.println("Carros:     " + carros);
-        System.out.println("Motos:      " + motos);
-        System.out.println("Bicicletas: " + bicicletas);
+        for (LineaReporte linea : lineas) {
+            System.out.println(linea.etiqueta() + conteo.get(linea.tipo()));
+        }
         System.out.println("Ingresos:   " + FormatoMoneda.pesos(ingresos));
         System.out.println("==============================");
         System.out.println();
