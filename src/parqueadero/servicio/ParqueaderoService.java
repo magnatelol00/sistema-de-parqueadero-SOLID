@@ -2,6 +2,9 @@ package parqueadero.servicio;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import parqueadero.caja.Caja;
 import parqueadero.impresion.ImpresoraTiquetes;
 import parqueadero.modelo.Bicicleta;
@@ -10,6 +13,7 @@ import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.pago.MedioPago;
 import parqueadero.reporte.ReporteMensual;
 import parqueadero.repositorio.RepositorioMemoria;
 public class ParqueaderoService {
@@ -17,10 +21,16 @@ public class ParqueaderoService {
     private RepositorioMemoria repositorio = new RepositorioMemoria();
     private NotificadorCorreo notificador = new NotificadorCorreo();
     private ImpresoraTiquetes impresora = new ImpresoraTiquetes();
-    private Caja caja = new Caja();
+    private Caja caja;
+    private Map<String, MedioPago> medios = new LinkedHashMap<>();
     private ReporteMensual reporte = new ReporteMensual();
 
-    private int consecutivoNequi = 1000;
+        public ParqueaderoService(List<MedioPago> mediosPago) {
+        for (MedioPago medio : mediosPago) {
+            medios.put(medio.getNombre(), medio);
+        }
+        caja = new Caja(mediosPago);
+    }
 
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
         String identificador;
@@ -33,7 +43,6 @@ public class ParqueaderoService {
         System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
         System.out.println();
         return;
-
         }
 
 
@@ -75,25 +84,15 @@ public class ParqueaderoService {
             valor = 0;
         }
 
-        String referencia = "";
-        switch (medioPago) {
-            case "EFECTIVO":
-                caja.registrarEfectivo(valor);
-                break;
-            case "TARJETA":
-                valor = valor + (valor * 0.03);
-                caja.registrarTarjeta(valor);
-                break;
-            case "NEQUI":
-                consecutivoNequi++;
-                referencia = "NEQUI-" + consecutivoNequi;
-                caja.registrarNequi(valor);
-                break;
-            default:
-                System.out.println("Medio de pago no valido: " + medioPago);
-                System.out.println();
-                return;
+            MedioPago medio = medios.get(medioPago);
+        if (medio == null) {
+            System.out.println("Medio de pago no valido: " + medioPago);
+            System.out.println();
+            return;
         }
+        valor = medio.aplicarRecargo(valor);
+        String referencia = medio.generarReferencia();
+        caja.registrar(medio, valor);
 
         if (!(registro.cliente instanceof ClienteMensualidad)) {
             registro.cliente.pagar(valor);

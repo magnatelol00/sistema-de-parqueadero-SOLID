@@ -1,12 +1,15 @@
 package parqueadero.app;
 
 import java.time.LocalDateTime;
-
+import java.util.List;
 import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Carro;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Moto;
+import parqueadero.pago.PagoEfectivo;
+import parqueadero.pago.PagoNequi;
+import parqueadero.pago.PagoTarjeta;
 import parqueadero.roles.Administrador;
 import parqueadero.roles.Taquillero;
 import parqueadero.servicio.ParqueaderoService;
@@ -14,7 +17,8 @@ import parqueadero.servicio.ParqueaderoService;
 public class Main {
 
     public static void main(String[] args) {
-        ParqueaderoService servicio = new ParqueaderoService();
+        ParqueaderoService servicio = new ParqueaderoService(
+        List.of(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi()));
         Taquillero taquillero = new Taquillero("Pedro", servicio);
         Administrador administrador = new Administrador("Laura", servicio);
 

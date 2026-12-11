@@ -1,36 +1,39 @@
 package parqueadero.caja;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import parqueadero.pago.MedioPago;
 import parqueadero.util.FormatoMoneda;
 
 public class Caja {
 
-    private double totalEfectivo = 0;
-    private double totalTarjeta = 0;
-    private double totalNequi = 0;
+    private Map<MedioPago, Double> totales = new LinkedHashMap<>();
 
-    public void registrarEfectivo(double valor) {
-        totalEfectivo = totalEfectivo + valor;
+    public Caja(List<MedioPago> medios) {
+        for (MedioPago medio : medios) {
+            totales.put(medio, 0.0);
+        }
     }
 
-    public void registrarTarjeta(double valor) {
-        totalTarjeta = totalTarjeta + valor;
-    }
-
-    public void registrarNequi(double valor) {
-        totalNequi = totalNequi + valor;
+    public void registrar(MedioPago medio, double valor) {
+        totales.put(medio, totales.get(medio) + valor);
     }
 
     public void cerrar() {
-        double total = totalEfectivo + totalTarjeta + totalNequi;
+        double total = 0;
+        for (double valor : totales.values()) {
+            total = total + valor;
+        }
         System.out.println("======= CIERRE DE CAJA =======");
-        System.out.println("Efectivo: " + FormatoMoneda.pesos(totalEfectivo));
-        System.out.println("Tarjeta:  " + FormatoMoneda.pesos(totalTarjeta));
-        System.out.println("Nequi:    " + FormatoMoneda.pesos(totalNequi));
+        for (Map.Entry<MedioPago, Double> entrada : totales.entrySet()) {
+            System.out.println(entrada.getKey().getEtiquetaCaja() + FormatoMoneda.pesos(entrada.getValue()));
+        }
         System.out.println("Total:    " + FormatoMoneda.pesos(total));
         System.out.println("==============================");
         System.out.println();
-        totalEfectivo = 0;
-        totalTarjeta = 0;
-        totalNequi = 0;
+        for (MedioPago medio : totales.keySet()) {
+            totales.put(medio, 0.0);
+        }
     }
 }
