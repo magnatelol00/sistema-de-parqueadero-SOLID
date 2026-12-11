@@ -8,7 +8,6 @@ import java.util.Map;
 import parqueadero.caja.Caja;
 import parqueadero.impresion.ImpresoraTiquetes;
 import parqueadero.modelo.Cliente;
-import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.NotificadorCorreo;
@@ -70,17 +69,11 @@ public class ParqueaderoService {
             horas = horas + 1;
         }
 
-        double valor = registro.vehiculo.calcularValor(horas);
+            double valor = registro.vehiculo.calcularValor(horas);
 
-        if (registro.cliente.isEstudiante()) {
-            valor = valor - (valor * 0.10);
-        }
+        valor = registro.cliente.aplicarDescuento(valor);
 
-        if (registro.cliente instanceof ClienteMensualidad) {
-            valor = 0;
-        }
-
-            MedioPago medio = medios.get(medioPago);
+        MedioPago medio = medios.get(medioPago);
         if (medio == null) {
             System.out.println("Medio de pago no valido: " + medioPago);
             System.out.println();
@@ -90,9 +83,7 @@ public class ParqueaderoService {
         String referencia = medio.generarReferencia();
         caja.registrar(medio, valor);
 
-        if (!(registro.cliente instanceof ClienteMensualidad)) {
-            registro.cliente.pagar(valor);
-        }
+        registro.cliente.pagar(valor);
 
         registro.horaSalida = hora;
         registro.valor = valor;

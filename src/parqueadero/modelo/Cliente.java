@@ -1,5 +1,7 @@
 package parqueadero.modelo;
 
+import parqueadero.util.FormatoMoneda;
+
 public class Cliente {
 
     protected String nombre;
@@ -15,6 +17,16 @@ public class Cliente {
 
     public void pagar(double valor) {
         totalPagado = totalPagado + valor;
+    }
+        public double aplicarDescuento(double valor) {
+        if (estudiante) {
+            return valor - (valor * 0.10);
+        }
+        return valor;
+    }
+
+    public String describirValor(double valor) {
+        return FormatoMoneda.pesos(valor);
     }
 
     public String getNombre() {

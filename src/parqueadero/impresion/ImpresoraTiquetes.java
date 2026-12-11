@@ -2,9 +2,7 @@ package parqueadero.impresion;
 
 import java.time.LocalDateTime;
 import parqueadero.modelo.Cliente;
-import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
-import parqueadero.util.FormatoMoneda;
 
 public class ImpresoraTiquetes {
 
@@ -29,11 +27,7 @@ public class ImpresoraTiquetes {
         System.out.println("Entrada:  " + registro.horaEntrada.toLocalTime());
         System.out.println("Salida:   " + registro.horaSalida.toLocalTime());
         System.out.println("Tiempo:   " + horas + " h");
-        if (registro.cliente instanceof ClienteMensualidad) {
-            System.out.println("Valor:    Mensualidad");
-        } else {
-            System.out.println("Valor:    " + FormatoMoneda.pesos(registro.valor));
-        }
+        System.out.println("Valor:    " + registro.cliente.describirValor(registro.valor));
         System.out.println("Pago:     " + registro.medioPago);
         if (!referencia.equals("")) {
             System.out.println("Ref.:     " + referencia);
