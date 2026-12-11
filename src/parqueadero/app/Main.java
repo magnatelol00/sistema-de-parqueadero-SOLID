@@ -2,16 +2,21 @@ package parqueadero.app;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import parqueadero.caja.Caja;
+import parqueadero.impresion.ImpresoraTiquetes;
 import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Carro;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Moto;
+import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.pago.MedioPago;
 import parqueadero.pago.PagoEfectivo;
 import parqueadero.pago.PagoNequi;
 import parqueadero.pago.PagoTarjeta;
 import parqueadero.reporte.LineaReporte;
 import parqueadero.reporte.ReporteMensual;
+import parqueadero.repositorio.RepositorioMemoria;
 import parqueadero.roles.Administrador;
 import parqueadero.roles.Taquillero;
 import parqueadero.servicio.ParqueaderoService;
@@ -19,12 +24,19 @@ import parqueadero.servicio.ParqueaderoService;
 public class Main {
 
     public static void main(String[] args) {
-     ParqueaderoService servicio = new ParqueaderoService(
-        List.of(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi()),
-            new ReporteMensual(List.of(
+                List<MedioPago> mediosPago = List.of(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi());
+        ReporteMensual reporte = new ReporteMensual(List.of(
                 new LineaReporte("CARRO", "Carros:     "),
                 new LineaReporte("MOTO", "Motos:      "),
-                new LineaReporte("BICICLETA", "Bicicletas: "))));
+                new LineaReporte("BICICLETA", "Bicicletas: ")));
+
+        ParqueaderoService servicio = new ParqueaderoService(
+                mediosPago,
+                new RepositorioMemoria(),
+                new NotificadorCorreo(),
+                new ImpresoraTiquetes(),
+                new Caja(mediosPago),
+                reporte);
 
         Taquillero taquillero = new Taquillero("Pedro", servicio);
         Administrador administrador = new Administrador("Laura", servicio);
